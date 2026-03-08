@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Mi Princesita</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@400;600&display=swap');
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #fff0f3;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        /* Sobre optimizado para móvil */
+        .envelope-wrapper {
+            text-align: center;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .envelope {
+            width: 160px;
+            height: 120px;
+            background: #ff4d6d;
+            margin: 0 auto;
+            position: relative;
+            border-radius: 0 0 10px 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .envelope::after {
+            content: '💌';
+            font-size: 50px;
+        }
+
+        #main-content {
+            display: none;
+            width: 85%;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(255, 75, 110, 0.2);
+            animation: fadeIn 0.5s ease;
+        }
+
+        h1 { font-family: 'Dancing Script', cursive; color: #ff4d6d; font-size: 2.2rem; margin: 0; }
+        p { font-size: 0.95rem; color: #4a4a4a; line-height: 1.4; }
+
+        /* Corazones fáciles de tocar */
+        .floating-heart {
+            position: fixed;
+            font-size: 35px; /* Más grande para el dedo */
+            padding: 10px;   /* Área de toque mayor */
+            z-index: 5;
+            user-select: none;
+        }
+
+        #counter {
+            font-size: 1.2rem;
+            color: #ff4d6d;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        
+        .reason-tag {
+            position: fixed;
+            color: #c2185b;
+            font-weight: 600;
+            background: rgba(255,255,255,0.8);
+            padding: 5px 10px;
+            border-radius: 10px;
+            pointer-events: none;
+            animation: floatUp 1.5s forwards;
+        }
+
+        @keyframes floatUp { to { transform: translateY(-50px); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="envelope-wrapper" id="envelope-ui" onclick="openLetter()">
+        <div class="envelope"></div>
+        <p style="color: #ff4d6d; font-weight: 600; margin-top: 20px;">Toca la carta,<br>Mi Princesita</p>
+    </div>
+
+    <div id="main-content">
+        <h1>¡Feliz Día! ❤️</h1>
+        <p>Eres la mujer más especial. Atrapa los 10 corazones para ver mis razones.</p>
+        <div id="counter">Atrapados: 0/10</div>
+        <div id="final-msg" style="display:none; color: #ff4d6d; margin-top: 15px; font-weight: bold; font-size: 1.1rem;">
+            ¡Eres lo más lindo de mi vida! 😍
+        </div>
+    </div>
+
+    <script>
+        let count = 0;
+        const reasons = [
+            "Tu sonrisa", "Lo linda que eres", "Tu inteligencia", "Tu ternura", 
+            "Tu apoyo", "Tu mirada", "Tu bondad", "Tu alegría", 
+            "Tu compañía", "¡Todo de ti!"
+        ];
+
+        function openLetter() {
+            document.getElementById('envelope-ui').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            for(let i = 0; i < 10; i++) createHeart(i);
+        }
+
+        function createHeart(index) {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.innerHTML = '💖';
+            // Posiciones seguras para móvil
+            heart.style.left = (Math.random() * 70 + 10) + 'vw';
+            heart.style.top = (Math.random() * 70 + 10) + 'vh';
+            
+            heart.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                handlePop(heart, index);
+            });
+            heart.addEventListener('click', () => handlePop(heart, index));
+
+            document.body.appendChild(heart);
+            animate(heart);
+        }
+
+        function handlePop(el, idx) {
+            const tag = document.createElement('div');
+            tag.className = 'reason-tag';
+            tag.innerText = reasons[idx];
+            tag.style.left = el.style.left;
+            tag.style.top = el.style.top;
+            document.body.appendChild(tag);
+
+            el.remove();
+            count++;
+            document.getElementById('counter').innerText = `Atrapados: ${count}/10`;
+            if(count === 10) document.getElementById('final-msg').style.display = 'block';
+        }
+
+        function animate(el) {
+            let posX = parseFloat(el.style.left);
+            let posY = parseFloat(el.style.top);
+            let dx = (Math.random() - 0.5) * 1.5;
+            let dy = (Math.random() - 0.5) * 1.5;
+
+            function move() {
+                posX += dx; posY += dy;
+                if(posX < 5 || posX > 85) dx *= -1;
+                if(posY < 5 || posY > 85) dy *= -1;
+                el.style.left = posX + 'vw';
+                el.style.top = posY + 'vh';
+                if(el.parentNode) requestAnimationFrame(move);
+            }
+            move();
+        }
+    </script>
+</body>
+</html>
